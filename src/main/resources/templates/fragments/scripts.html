@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="scripts">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.getElementById('mobileMenuToggle');
+    const links = document.getElementById('navLinks');
+    const overlay = document.getElementById('mobileMenuOverlay');
+    if (toggle && links && overlay) {
+        toggle.addEventListener('click', function() {
+            toggle.classList.toggle('active');
+            links.classList.toggle('active');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = links.classList.contains('active') ? 'hidden' : '';
+        });
+        overlay.addEventListener('click', function() {
+            toggle.classList.remove('active');
+            links.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+});
+</script>
+<script src="/js/push-init.js"></script>
+</div>
+</body>
+</html>

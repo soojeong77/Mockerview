@@ -1,0 +1,39 @@
+html {
+    height: 100%;
+}
+
+body {
+    padding-top: 70px !important;
+    min-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+}
+
+.container,
+.main-content,
+main {
+    flex: 1 !important;
+}
+
+.footer {
+    margin-top: auto !important;
+    width: 100% !important;
+}
+
+.navbar.scrolled {
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+
+body.guest-page {
+    padding-top: 0 !important;
+}
+
+.page-header {
+    margin-top: 0 !important;
+    padding-top: 1.5rem !important;
+}
+
+.navbar {
+    margin-bottom: 0 !important;
+}

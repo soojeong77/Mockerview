@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <title>개인정보 동의 관리 - MockerView</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: #f8f9fa;
+        color: #1a1a1a;
+        padding-top: 80px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .page-header {
+        margin-bottom: 40px;
+      }
+      .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0a0a0a;
+        margin-bottom: 8px;
+      }
+      .page-header p {
+        font-size: 0.9375rem;
+        color: #6b7280;
+      }
+
+      .consent-card {
+        background: white;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        margin-bottom: 20px;
+      }
+      .consent-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .consent-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1a1a1a;
+      }
+      .consent-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+      .status-agreed {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .status-required {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .consent-content {
+        font-size: 0.9375rem;
+        color: #4b5563;
+        line-height: 1.6;
+        margin-bottom: 16px;
+      }
+
+      .consent-date {
+        font-size: 0.8125rem;
+        color: #9ca3af;
+        margin-bottom: 16px;
+      }
+
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #cbd5e1;
+        border-radius: 24px;
+        transition: 0.4s;
+      }
+      .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: white;
+        border-radius: 50%;
+        transition: 0.4s;
+      }
+      input:checked + .toggle-slider {
+        background: #667eea;
+      }
+      input:checked + .toggle-slider:before {
+        transform: translateX(26px);
+      }
+      input:disabled + .toggle-slider {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+      }
+      .btn-outline {
+        background: white;
+        color: #667eea;
+        border: 1.5px solid #667eea;
+      }
+      .btn-outline:hover {
+        background: #f0f4ff;
+      }
+    </style>
+    <div th:replace="~{fragments/styles :: styles}"></div>
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-header">
+        <h1>🔒 개인정보 동의 관리</h1>
+        <p>개인정보 수집 및 이용 동의 내역을 확인하고 관리할 수 있습니다.</p>
+      </div>
+
+      <div class="consent-card">
+        <div class="consent-header">
+          <div class="consent-title">📋 개인정보 수집 및 이용 (필수)</div>
+          <span class="consent-status status-agreed">동의완료</span>
+        </div>
+        <div class="consent-content">
+          서비스 제공을 위한 최소한의 개인정보를 수집하고 이용합니다.
+          <br />수집항목: 이름, 이메일, 면접 기록 <br />보유기간: 회원 탈퇴 시
+          또는 탈퇴 후 30일까지
+        </div>
+        <div class="consent-date">
+          동의일시:
+          <span
+            th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm')}"
+            >2024-01-01 10:00</span
+          >
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" checked disabled />
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="margin-left: 12px; font-size: 0.8125rem; color: #6b7280"
+          >필수 항목으로 변경 불가</span
+        >
+      </div>
+
+      <div class="consent-card">
+        <div class="consent-header">
+          <div class="consent-title">📧 마케팅 정보 수신 (선택)</div>
+          <span class="consent-status status-required">미동의</span>
+        </div>
+        <div class="consent-content">
+          이벤트, 프로모션 등 마케팅 정보를 이메일로 수신합니다.
+          <br />수집항목: 이메일 <br />보유기간: 동의 철회 시까지
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="marketingConsent"
+            onchange="updateMarketingConsent(this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+        <span
+          id="marketingStatus"
+          style="margin-left: 12px; font-size: 0.8125rem; color: #6b7280"
+          >수신 거부</span
+        >
+      </div>
+
+      <div class="consent-card">
+        <div class="consent-header">
+          <div class="consent-title">🔔 서비스 알림 (선택)</div>
+          <span class="consent-status status-agreed">동의완료</span>
+        </div>
+        <div class="consent-content">
+          면접 일정, 피드백 도착 등 서비스 관련 알림을 받습니다.
+          <br />수집항목: 푸시 토큰 <br />보유기간: 동의 철회 시까지
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="notificationConsent"
+            checked
+            onchange="updateNotificationConsent(this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+        <span
+          id="notificationStatus"
+          style="margin-left: 12px; font-size: 0.8125rem; color: #6b7280"
+          >수신 중</span
+        >
+      </div>
+
+      <div style="margin-top: 30px; text-align: center">
+        <a href="/auth/mypage" class="btn btn-outline"
+          >← 마이페이지로 돌아가기</a
+        >
+      </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <div th:replace="~{fragments/scripts :: scripts}"></div>
+
+    <script>
+      function updateMarketingConsent(agreed) {
+        const status = document.getElementById("marketingStatus");
+        status.textContent = agreed ? "수신 중" : "수신 거부";
+        alert(
+          agreed
+            ? "마케팅 정보 수신에 동의하셨습니다."
+            : "마케팅 정보 수신을 거부하셨습니다."
+        );
+      }
+
+      function updateNotificationConsent(agreed) {
+        const status = document.getElementById("notificationStatus");
+        status.textContent = agreed ? "수신 중" : "수신 거부";
+        alert(
+          agreed
+            ? "서비스 알림 수신에 동의하셨습니다."
+            : "서비스 알림 수신을 거부하셨습니다."
+        );
+      }
+    </script>
+  </body>
+</html>

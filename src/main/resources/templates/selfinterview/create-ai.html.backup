@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <title>셀프 면접 연습 - MockerView</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"
+    />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Pretendard", sans-serif;
+        background: #f8f9fa;
+      }
+
+      .container-main {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 2rem 4rem;
+      }
+
+      .page-header {
+        background: #667eea;
+        border-radius: 16px;
+        padding: 3rem 2.5rem;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+        color: white;
+      }
+
+      .page-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.75rem;
+      }
+
+      .page-subtitle {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.1rem;
+        line-height: 1.6;
+      }
+
+      .setup-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.5s ease-out;
+      }
+
+      .setup-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .setup-card.hidden {
+        display: none;
+      }
+
+      .section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: #667eea;
+        color: white;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.95rem;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .category-card {
+        background: #fafbfc;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-align: center;
+      }
+
+      .category-card:hover {
+        border-color: #667eea;
+        background: white;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      }
+
+      .category-card.selected {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+      }
+
+      .category-icon {
+        font-size: 2.75rem;
+        margin-bottom: 0.875rem;
+      }
+
+      .category-name {
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.375rem;
+        font-size: 1.05rem;
+      }
+
+      .category-desc {
+        font-size: 0.875rem;
+        color: #6b7280;
+        line-height: 1.4;
+      }
+
+      .question-type-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.25rem;
+      }
+
+      .type-card {
+        background: #fafbfc;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.75rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      .type-card:hover {
+        border-color: #667eea;
+        background: white;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      }
+
+      .type-card.selected {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+      }
+
+      .type-icon {
+        font-size: 2.75rem;
+        margin-bottom: 0.875rem;
+      }
+
+      .type-name {
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        font-size: 1.05rem;
+      }
+
+      .type-desc {
+        font-size: 0.875rem;
+        color: #6b7280;
+      }
+
+      .difficulty-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+      }
+
+      .difficulty-card {
+        background: #fafbfc;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.75rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      .difficulty-card:hover {
+        border-color: #667eea;
+        background: white;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      }
+
+      .difficulty-card.selected {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+      }
+
+      .count-selector {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        justify-content: center;
+        margin: 2rem 0;
+      }
+
+      .count-btn {
+        width: 56px;
+        height: 56px;
+        border: 2px solid #d1d5db;
+        border-radius: 50%;
+        background: white;
+        font-size: 1.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+
+      .count-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        transform: scale(1.05);
+      }
+
+      .count-display {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: #667eea;
+        min-width: 140px;
+        text-align: center;
+      }
+
+      .btn-generate {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 1.25rem 3.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 450px;
+        margin: 0 auto;
+        display: block;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+      }
+
+      .btn-generate:hover {
+        background: #5568d3;
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.45);
+      }
+
+      .btn-generate:disabled {
+        background: #d1d5db;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .questions-section {
+        display: none;
+      }
+
+      .questions-section.active {
+        display: block;
+      }
+
+      .question-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+
+      .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.75rem;
+      }
+
+      .question-number {
+        background: #667eea;
+        color: white;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .question-text {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: #1f2937;
+        line-height: 1.7;
+        margin-bottom: 1.75rem;
+      }
+
+      .video-container {
+        width: 100%;
+        max-width: 640px;
+        height: 360px;
+        background: #000;
+        border-radius: 12px;
+        margin: 0 auto 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      .video-container video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .recording-indicator {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #ef4444;
+        color: white;
+        padding: 0.625rem 1.25rem;
+        border-radius: 24px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        animation: pulse 1.5s infinite;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      }
+
+      .answer-input {
+        width: 100%;
+        min-height: 220px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.25rem;
+        font-size: 1.05rem;
+        resize: vertical;
+        transition: all 0.2s;
+        font-family: "Pretendard", sans-serif;
+        margin-bottom: 1.5rem;
+        line-height: 1.7;
+      }
+
+      .answer-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .answer-input.video-active {
+        display: none;
+      }
+
+      .record-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .btn-record {
+        padding: 0.875rem;
+        border-radius: 10px;
+        border: 2px solid #667eea;
+        background: white;
+        color: #667eea;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s;
+        font-size: 0.95rem;
+      }
+
+      .btn-record:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+      }
+
+      .btn-record.recording {
+        background: #ef4444;
+        color: white;
+        border-color: #ef4444;
+        animation: pulse 1.5s infinite;
+      }
+
+      .btn-record.active {
+        background: #667eea;
+        color: white;
+      }
+
+      .feedback-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .btn-feedback {
+        padding: 0.875rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s;
+        color: white;
+        font-size: 0.95rem;
+      }
+
+      .btn-feedback.text {
+        background: #10b981;
+      }
+
+      .btn-feedback.audio {
+        background: #f59e0b;
+      }
+
+      .btn-feedback.video {
+        background: #8b5cf6;
+      }
+
+      .btn-feedback:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-feedback:disabled {
+        background: #d1d5db;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .feedback-section {
+        background: #fafbfc;
+        border-radius: 12px;
+        padding: 1.75rem;
+        margin-top: 1.75rem;
+        display: none;
+        border: 1px solid #e5e7eb;
+      }
+
+      .feedback-section.active {
+        display: block;
+      }
+
+      .feedback-title {
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.1rem;
+      }
+
+      .feedback-content {
+        line-height: 1.8;
+        color: #374151;
+        font-size: 0.95rem;
+      }
+
+      .feedback-content p {
+        margin-bottom: 1rem;
+      }
+
+      .feedback-content strong {
+        color: #1f2937;
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+
+      .score-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .score-high {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+      }
+
+      .score-medium {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+      }
+
+      .score-low {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+      }
+
+      .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #e5e7eb;
+        border-top-color: #667eea;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      .final-report {
+        background: white;
+        border-radius: 16px;
+        padding: 3.5rem;
+        margin-top: 3rem;
+        display: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        border: 1px solid #e5e7eb;
+      }
+
+      .final-report.active {
+        display: block;
+      }
+
+      .report-title {
+        font-size: 2.75rem;
+        font-weight: 700;
+        margin-bottom: 1.25rem;
+        text-align: center;
+        color: #1f2937;
+      }
+
+      .report-subtitle {
+        text-align: center;
+        font-size: 1.2rem;
+        margin-bottom: 3.5rem;
+        color: #6b7280;
+      }
+
+      .report-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .stat-card {
+        background: #f8f9fa;
+        border-radius: 14px;
+        padding: 2.25rem;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+      }
+
+      .stat-value {
+        font-size: 3.75rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: #667eea;
+      }
+
+      .stat-label {
+        font-size: 0.95rem;
+        color: #6b7280;
+      }
+
+      .report-summary {
+        background: #f8f9fa;
+        border-radius: 14px;
+        padding: 2.25rem;
+        margin-bottom: 2.5rem;
+        line-height: 1.8;
+        font-size: 1.05rem;
+        border: 1px solid #e5e7eb;
+        color: #1f2937;
+      }
+
+      .btn-actions {
+        display: flex;
+        gap: 1.25rem;
+        justify-content: center;
+      }
+
+      .btn-action {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 1.125rem 2.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.05rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25);
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-action:hover {
+        background: #5568d3;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+      }
+
+      .btn-action.secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+      }
+
+      .btn-action.secondary:hover {
+        background: #f8f9fa;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 18px;
+        padding: 2.75rem;
+        max-width: 520px;
+        width: 90%;
+        position: relative;
+        animation: modalSlideIn 0.3s ease-out;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .close-modal {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        background: none;
+        border: none;
+        font-size: 1.75rem;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color 0.2s;
+      }
+
+      .close-modal:hover {
+        color: #4b5563;
+      }
+
+      .modal-title-row {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .modal-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+      }
+
+      .modal-title-row h2 {
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+      }
+
+      .limit-info-box {
+        background: #f9fafb;
+        border-radius: 14px;
+        padding: 1.75rem;
+        margin-bottom: 1.75rem;
+        border: 1px solid #e5e7eb;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.875rem 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .info-row:last-child {
+        border-bottom: none;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #6b7280;
+      }
+
+      .info-value {
+        font-weight: 700;
+        color: #1f2937;
+      }
+
+      .error-badge {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        padding: 0.375rem 0.875rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .error-text {
+        color: #ef4444;
+      }
+
+      .modal-message {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 1.75rem;
+        line-height: 1.7;
+        font-size: 0.95rem;
+      }
+
+      .features-box {
+        background: rgba(102, 126, 234, 0.05);
+        border-radius: 14px;
+        padding: 1.75rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(102, 126, 234, 0.1);
+      }
+
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 0.875rem 0;
+        color: #1f2937;
+        font-size: 0.95rem;
+      }
+
+      .check-icon {
+        width: 26px;
+        height: 26px;
+        background: #667eea;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 1.25rem;
+      }
+
+      .btn-cancel {
+        flex: 1;
+        padding: 0.975rem;
+        border: 2px solid #e5e7eb;
+        background: white;
+        color: #6b7280;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-cancel:hover {
+        background: #f9fafb;
+        border-color: #d1d5db;
+      }
+
+      .btn-upgrade {
+        flex: 2;
+        padding: 0.975rem;
+        background: #667eea;
+        color: white;
+        border-radius: 12px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: block;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .btn-upgrade:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4);
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 2.5rem;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: #667eea;
+        transition: width 0.3s;
+      }
+
+      @media (max-width: 1024px) {
+        .question-type-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .category-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .report-stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container-main {
+          padding: 1.5rem 1rem 3rem;
+        }
+
+        .page-header {
+          padding: 2.5rem 1.75rem;
+          margin-bottom: 2rem;
+        }
+
+        .page-title {
+          font-size: 1.75rem;
+        }
+
+        .page-subtitle {
+          font-size: 1rem;
+        }
+
+        .setup-card {
+          padding: 2rem 1.5rem;
+        }
+
+        .category-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .question-type-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .difficulty-options {
+          grid-template-columns: 1fr;
+        }
+
+        .record-controls {
+          grid-template-columns: 1fr;
+        }
+
+        .feedback-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .report-stats {
+          grid-template-columns: 1fr;
+        }
+
+        .btn-actions {
+          flex-direction: column;
+        }
+
+        .modal-actions {
+          flex-direction: column;
+        }
+
+        .final-report {
+          padding: 2.5rem 1.75rem;
+        }
+
+        .report-title {
+          font-size: 2rem;
+        }
+      }
+    </style>
+    <div th:replace="~{fragments/styles :: styles}"></div>
+  </head>
+  <body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-main">
+      <div class="page-header">
+        <h1 class="page-title">🎯 셀프 면접 연습</h1>
+        <p class="page-subtitle">
+          AI가 생성한 맞춤형 질문으로 혼자서도 면접을 준비하세요.
+        </p>
+      </div>
+
+      <div id="setupSection">
+        <div class="setup-card visible" id="step1">
+          <h3 class="section-title">
+            <span class="step-badge">1</span>
+            직무 대분류를 선택해주세요
+          </h3>
+          <div class="category-grid" id="mainCategoryGrid"></div>
+        </div>
+
+        <div class="setup-card hidden" id="step2">
+          <h3 class="section-title">
+            <span class="step-badge">2</span>
+            세부 직무를 선택해주세요
+          </h3>
+          <div class="category-grid" id="subCategoryGrid"></div>
+        </div>
+
+        <div class="setup-card hidden" id="step3">
+          <h3 class="section-title">
+            <span class="step-badge">3</span>
+            질문 유형을 선택해주세요
+          </h3>
+          <div class="question-type-grid">
+            <div class="type-card" data-type="TECHNICAL">
+              <div class="type-icon">💡</div>
+              <div class="type-name">기술 질문</div>
+              <div class="type-desc">전문 지식 평가</div>
+            </div>
+            <div class="type-card" data-type="PERSONALITY">
+              <div class="type-icon">❤️</div>
+              <div class="type-name">인성 질문</div>
+              <div class="type-desc">가치관 파악</div>
+            </div>
+            <div class="type-card" data-type="EXPERIENCE">
+              <div class="type-icon">📚</div>
+              <div class="type-name">경험 질문</div>
+              <div class="type-desc">과거 경험</div>
+            </div>
+            <div class="type-card" data-type="SITUATION">
+              <div class="type-icon">🎭</div>
+              <div class="type-name">상황 질문</div>
+              <div class="type-desc">가상 상황</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-card hidden" id="step4">
+          <h3 class="section-title">
+            <span class="step-badge">4</span>
+            난이도를 선택해주세요
+          </h3>
+          <div class="difficulty-options">
+            <div class="difficulty-card" data-difficulty="1">
+              <div class="type-icon">🌱</div>
+              <div class="type-name">초급</div>
+              <div class="type-desc">기본 개념</div>
+            </div>
+            <div class="difficulty-card" data-difficulty="2">
+              <div class="type-icon">🌿</div>
+              <div class="type-name">중급</div>
+              <div class="type-desc">실무 경험</div>
+            </div>
+            <div class="difficulty-card" data-difficulty="3">
+              <div class="type-icon">🌳</div>
+              <div class="type-name">고급</div>
+              <div class="type-desc">심화 문제</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-card hidden" id="step5">
+          <h3 class="section-title">
+            <span class="step-badge">5</span>
+            질문 개수를 선택해주세요
+          </h3>
+          <div class="count-selector">
+            <button class="count-btn" id="decreaseBtn">−</button>
+            <div class="count-display" id="questionCount">5</div>
+            <button class="count-btn" id="increaseBtn">+</button>
+          </div>
+        </div>
+
+        <div class="setup-card hidden" id="step6">
+          <button class="btn-generate" id="generateBtn">
+            ✨ 질문 생성하기
+          </button>
+        </div>
+      </div>
+
+      <div id="questionsSection" class="questions-section">
+        <div class="setup-card visible">
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="progressFill"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div id="questionsContainer"></div>
+        </div>
+
+        <div class="final-report" id="finalReport">
+          <h2 class="report-title">🎉 면접 완료!</h2>
+          <p class="report-subtitle">AI 기반 종합 평가 리포트</p>
+          <div class="report-stats" id="reportStats"></div>
+          <div class="report-summary" id="reportSummary"></div>
+          <div class="btn-actions">
+            <a href="#" id="viewReportBtn" class="btn-action">
+              📊 상세 리포트 보기
+            </a>
+            <button onclick="location.reload()" class="btn-action secondary">
+              🔄 새 면접 시작
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sessionLimitModal" class="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+
+        <div class="modal-title-row">
+          <div class="modal-icon">🎯</div>
+          <h2>세션 생성 한도 도달</h2>
+        </div>
+
+        <div class="limit-info-box">
+          <div class="info-row">
+            <span class="info-label">현재 플랜</span>
+            <span class="error-badge" id="currentPlan">FREE</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">세션 생성</span>
+            <span class="info-value">
+              <span class="error-text" id="usedSessions">0</span> /
+              <span id="sessionLimit">0</span>
+            </span>
+          </div>
+        </div>
+
+        <p class="modal-message">
+          더 많은 세션을 생성하려면 플랜을 업그레이드하세요
+        </p>
+
+        <div class="features-box">
+          <div class="feature-item">
+            <span class="check-icon">✓</span>
+            <span>무제한 세션 생성</span>
+          </div>
+          <div class="feature-item">
+            <span class="check-icon">✓</span>
+            <span>무제한 리뷰 읽기</span>
+          </div>
+          <div class="feature-item">
+            <span class="check-icon">✓</span>
+            <span>고급 AI 피드백</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button onclick="closeModal()" class="btn-cancel">취소</button>
+          <a href="/payment/plans" class="btn-upgrade">플랜 업그레이드 →</a>
+        </div>
+      </div>
+    </div>
+    <div th:replace="~{fragments/chat-widget :: messageWidget}"></div>
+    <button th:replace="~{fragments/chat-widget :: messageWidgetBtn}"></button>
+    <div th:replace="~{fragments/chat-widget :: toast}"></div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <div th:replace="~{fragments/scripts :: scripts}"></div>
+
+    <script>
+      let selectedMainCategory = null;
+      let selectedMainCategoryName = null;
+      let selectedSubCategory = null;
+      let selectedSubCategoryName = null;
+      let selectedQuestionType = null;
+      let selectedDifficulty = null;
+      let questionCount = 5;
+      let generatedQuestions = [];
+      let currentAnswers = {};
+      let videoStreams = {};
+      let videoRecorders = {};
+      let videoBlobs = {};
+      let uploadedVideoUrls = {};
+      let audioRecorders = {};
+      let audioBlobs = {};
+      let recordingChunks = {};
+      let feedbackResults = {};
+      let canCreateSession = true;
+      let savedReportId = null;
+
+      $(document).ready(function () {
+        checkSessionLimit();
+        loadMainCategories();
+
+        $("#decreaseBtn").click(function () {
+          if (questionCount > 1) {
+            questionCount--;
+            $("#questionCount").text(questionCount);
+            showGenerateButton();
+          }
+        });
+
+        $("#increaseBtn").click(function () {
+          if (questionCount < 20) {
+            questionCount++;
+            $("#questionCount").text(questionCount);
+            showGenerateButton();
+          }
+        });
+
+        $("#generateBtn").click(function () {
+          if (!canCreateSession) {
+            openModal();
+            return;
+          }
+          generateQuestions();
+        });
+      });
+
+      function checkSessionLimit() {
+        $.ajax({
+          url: "/api/session-limit/check",
+          method: "GET",
+          success: function (response) {
+            canCreateSession = response.canCreate;
+
+            if (response.limitReached) {
+              console.log("세션 제한 도달:", response);
+              $("#currentPlan").text(response.currentPlan);
+              $("#usedSessions").text(response.usedSessions);
+              $("#sessionLimit").text(response.sessionLimit);
+            }
+          },
+          error: function () {
+            console.error("세션 제한 체크 실패");
+            canCreateSession = false;
+          },
+        });
+      }
+
+      function openModal() {
+        $("#sessionLimitModal").addClass("active");
+      }
+
+      function closeModal() {
+        $("#sessionLimitModal").removeClass("active");
+      }
+
+      $(document).on("click", ".category-card:not(.sub-category)", function () {
+        $(".category-card:not(.sub-category)").removeClass("selected");
+        $(this).addClass("selected");
+        selectedMainCategory = $(this).data("code");
+        selectedMainCategoryName = $(this).find(".category-name").text();
+        loadSubCategories(selectedMainCategory);
+      });
+
+      $(document).on("click", ".sub-category", function () {
+        $(".sub-category").removeClass("selected");
+        $(this).addClass("selected");
+        selectedSubCategory = $(this).data("code");
+        selectedSubCategoryName = $(this).find(".category-name").text();
+        showStep("#step3");
+      });
+
+      $(document).on("click", ".type-card", function () {
+        $(".type-card").removeClass("selected");
+        $(this).addClass("selected");
+        selectedQuestionType = $(this).data("type");
+        showStep("#step4");
+      });
+
+      $(document).on("click", ".difficulty-card", function () {
+        $(".difficulty-card").removeClass("selected");
+        $(this).addClass("selected");
+        selectedDifficulty = $(this).data("difficulty");
+        showStep("#step5");
+      });
+
+      function loadMainCategories() {
+        $.ajax({
+          url: "/api/questions/categories/main",
+          method: "GET",
+          success: function (categories) {
+            displayMainCategories(categories);
+          },
+        });
+      }
+
+      function displayMainCategories(categories) {
+        const $grid = $("#mainCategoryGrid");
+        $grid.empty();
+        categories.forEach((cat) => {
+          $grid.append(`
+                    <div class="category-card" data-code="${cat.code}">
+                        <div class="category-icon">${cat.icon || "📁"}</div>
+                        <div class="category-name">${cat.name}</div>
+                        <div class="category-desc">${
+                          cat.description || ""
+                        }</div>
+                    </div>
+                `);
+        });
+      }
+
+      function loadSubCategories(parentCode) {
+        $.ajax({
+          url: `/api/questions/categories/${parentCode}/sub`,
+          method: "GET",
+          success: function (categories) {
+            displaySubCategories(categories);
+            showStep("#step2");
+          },
+        });
+      }
+
+      function displaySubCategories(categories) {
+        const $grid = $("#subCategoryGrid");
+        $grid.empty();
+        categories.forEach((cat) => {
+          $grid.append(`
+                    <div class="category-card sub-category" data-code="${
+                      cat.code
+                    }">
+                        <div class="category-icon">${cat.icon || "📋"}</div>
+                        <div class="category-name">${cat.name}</div>
+                        <div class="category-desc">${
+                          cat.description || ""
+                        }</div>
+                    </div>
+                `);
+        });
+      }
+
+      function showStep(stepId) {
+        setTimeout(() => {
+          $(stepId).removeClass("hidden").addClass("visible");
+          $("html, body").animate(
+            {
+              scrollTop: $(stepId).offset().top - 100,
+            },
+            500
+          );
+        }, 300);
+      }
+
+      function showGenerateButton() {
+        if (!$("#step6").hasClass("visible")) showStep("#step6");
+      }
+
+      function generateQuestions() {
+        const $btn = $("#generateBtn");
+        $btn
+          .prop("disabled", true)
+          .html('<span class="loading-spinner"></span> 질문 생성 중...');
+
+        $.ajax({
+          url: "/api/questions/generate-multiple",
+          method: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({
+            categoryCode: selectedSubCategory,
+            questionType: selectedQuestionType,
+            difficulty: selectedDifficulty,
+            count: questionCount,
+          }),
+          success: function (response) {
+            generatedQuestions = response;
+            displayQuestions();
+            $("#setupSection").hide();
+            $("#questionsSection").addClass("active");
+            window.scrollTo(0, 0);
+          },
+          error: function (xhr) {
+            if (xhr.status === 403) {
+              openModal();
+            } else {
+              alert("질문 생성에 실패했습니다");
+            }
+            $btn.prop("disabled", false).html("✨ 질문 생성하기");
+          },
+        });
+      }
+
+      function displayQuestions() {
+        const $container = $("#questionsContainer");
+        $container.empty();
+
+        generatedQuestions.forEach((question, index) => {
+          $container.append(`
+                    <div class="question-card">
+                        <div class="question-header">
+                            <div class="question-number">${index + 1}</div>
+                            <span style="color: #6b7280; font-size: 0.875rem;">
+                                ${selectedQuestionType} · 난이도 ${selectedDifficulty}
+                            </span>
+                        </div>
+                        <div class="question-text">${question}</div>
+                        <div class="video-container" id="video-${index}" style="display:none;">
+                            <video id="local-video-${index}" autoplay muted></video>
+                            <div class="recording-indicator" id="rec-indicator-${index}" style="display:none;">🔴 REC</div>
+                        </div>
+                        <textarea class="answer-input" id="answer-${index}"
+                                  placeholder="STAR 기법으로 답변해보세요.&#10;&#10;📌 S (Situation): 어떤 상황이었나요?&#10;📌 T (Task): 무슨 과제나 목표가 있었나요?&#10;📌 A (Action): 어떤 행동을 하셨나요?&#10;📌 R (Result): 어떤 결과가 나왔나요?"></textarea>
+                        <div class="record-controls">
+                            <button class="btn-record" onclick="toggleVideo(${index})" id="video-btn-${index}">🎥 화상 녹화 및 답변</button>
+                            <button class="btn-record" onclick="toggleAudioRecording(${index})" id="audio-btn-${index}">🎤 음성 녹음</button>
+                        </div>
+                        <div class="feedback-grid">
+                            <button class="btn-feedback text" onclick="getTextFeedback(${index})" id="text-feedback-btn-${index}">
+                                📝 텍스트 평가
+                            </button>
+                            <button class="btn-feedback audio" onclick="getAudioFeedback(${index})" disabled id="audio-feedback-btn-${index}">
+                                🎤 음성 평가
+                            </button>
+                            <button class="btn-feedback video" onclick="getVideoFeedback(${index})" disabled id="video-feedback-btn-${index}">
+                                📹 영상 평가
+                            </button>
+                        </div>
+                        <div class="feedback-section" id="feedback-${index}"></div>
+                    </div>
+                `);
+
+          $(`#answer-${index}`).on("input", function () {
+            currentAnswers[index] = $(this).val();
+          });
+        });
+      }
+
+      async function toggleVideo(index) {
+        const $container = $(`#video-${index}`);
+        const $btn = $(`#video-btn-${index}`);
+        const $indicator = $(`#rec-indicator-${index}`);
+        const $textarea = $(`#answer-${index}`);
+
+        if ($container.is(":visible")) {
+          if (videoRecorders[index]) {
+            videoRecorders[index].stop();
+            delete videoRecorders[index];
+            $indicator.hide();
+          }
+          if (videoStreams[index]) {
+            videoStreams[index].getTracks().forEach((track) => track.stop());
+            delete videoStreams[index];
+          }
+          $container.hide();
+          $textarea.removeClass("video-active");
+          $btn.html("🎥 화상 녹화 및 답변").removeClass("active");
+        } else {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                width: 640,
+                height: 360,
+              },
+              audio: true,
+            });
+
+            videoStreams[index] = stream;
+            document.getElementById(`local-video-${index}`).srcObject = stream;
+            $container.show();
+            $textarea.addClass("video-active");
+
+            const mediaRecorder = new MediaRecorder(stream);
+            recordingChunks[index] = [];
+
+            mediaRecorder.ondataavailable = (e) => {
+              if (e.data.size > 0) recordingChunks[index].push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+              const blob = new Blob(recordingChunks[index], {
+                type: "video/webm",
+              });
+              videoBlobs[index] = blob;
+              $(`#video-feedback-btn-${index}`).prop("disabled", false);
+              delete recordingChunks[index];
+            };
+
+            mediaRecorder.start();
+            videoRecorders[index] = mediaRecorder;
+
+            $indicator.show();
+            $btn.html("⏹️ 녹화 중지").addClass("active");
+          } catch (error) {
+            alert("카메라 접근에 실패했습니다");
+          }
+        }
+      }
+
+      function toggleAudioRecording(index) {
+        if (audioRecorders[index]) {
+          stopAudioRecording(index);
+        } else {
+          startAudioRecording(index);
+        }
+      }
+
+      function startAudioRecording(index) {
+        navigator.mediaDevices
+          .getUserMedia({
+            audio: true,
+          })
+          .then((stream) => {
+            const mediaRecorder = new MediaRecorder(stream);
+            recordingChunks[index] = [];
+
+            mediaRecorder.ondataavailable = (e) => {
+              if (e.data.size > 0) recordingChunks[index].push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+              const blob = new Blob(recordingChunks[index], {
+                type: "audio/webm",
+              });
+              if (blob.size >= 1024) {
+                audioBlobs[index] = blob;
+                $(`#audio-feedback-btn-${index}`).prop("disabled", false);
+                transcribeAudio(blob, index);
+              }
+              stream.getTracks().forEach((track) => track.stop());
+              delete recordingChunks[index];
+            };
+
+            mediaRecorder.start();
+            audioRecorders[index] = mediaRecorder;
+            $(`#audio-btn-${index}`).addClass("recording").html("⏹️ 녹음 중지");
+          });
+      }
+
+      function stopAudioRecording(index) {
+        if (audioRecorders[index]) {
+          audioRecorders[index].stop();
+          delete audioRecorders[index];
+          $(`#audio-btn-${index}`)
+            .removeClass("recording")
+            .html("🎤 음성 녹음");
+        }
+      }
+
+      function transcribeAudio(blob, index) {
+        const formData = new FormData();
+        formData.append("audio", blob, "recording.webm");
+
+        $.ajax({
+          url: "/api/whisper/transcribe",
+          method: "POST",
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function (response) {
+            if (response.success && response.text) {
+              const $textarea = $(`#answer-${index}`);
+              const currentText = $textarea.val();
+              $textarea.val(
+                currentText + (currentText ? "\n\n" : "") + response.text
+              );
+              $textarea.trigger("input");
+            }
+          },
+        });
+      }
+
+      function getTextFeedback(index) {
+        const answer =
+          currentAnswers[index] || $(`#answer-${index}`).val().trim();
+        if (!answer) {
+          alert("텍스트 답변을 입력해주세요.");
+          return;
+        }
+
+        const $btn = $(`#text-feedback-btn-${index}`);
+        $btn
+          .prop("disabled", true)
+          .html('<span class="loading-spinner"></span>');
+
+        $.ajax({
+          url: "/api/feedback/structured",
+          method: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({
+            questionText: generatedQuestions[index],
+            answerText: answer,
+            categoryCode: selectedSubCategory,
+          }),
+          success: function (response) {
+            feedbackResults[index] = feedbackResults[index] || {};
+            feedbackResults[index].text = response;
+            displayFeedback(index, response, "📝 텍스트");
+            $btn.prop("disabled", false).html("📝 텍스트 평가");
+            checkCompletion();
+          },
+          error: function () {
+            alert("피드백 생성 실패");
+            $btn.prop("disabled", false).html("📝 텍스트 평가");
+          },
+        });
+      }
+
+      function getAudioFeedback(index) {
+        if (!audioBlobs[index]) {
+          alert("먼저 음성을 녹음해주세요.");
+          return;
+        }
+
+        const $btn = $(`#audio-feedback-btn-${index}`);
+        $btn
+          .prop("disabled", true)
+          .html('<span class="loading-spinner"></span>');
+
+        const formData = new FormData();
+        formData.append("audio", audioBlobs[index], "audio.webm");
+        formData.append("questionText", generatedQuestions[index]);
+
+        $.ajax({
+          url: "/api/feedback/audio",
+          method: "POST",
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function (response) {
+            feedbackResults[index] = feedbackResults[index] || {};
+            feedbackResults[index].audio = response;
+            displayAudioFeedback(index, response);
+            $btn.prop("disabled", false).html("🎤 음성 평가");
+            checkCompletion();
+          },
+        });
+      }
+
+      function getVideoFeedback(index) {
+        if (!videoBlobs[index]) {
+          alert("먼저 영상을 녹화해주세요.");
+          return;
+        }
+
+        const $btn = $(`#video-feedback-btn-${index}`);
+        $btn
+          .prop("disabled", true)
+          .html('<span class="loading-spinner"></span>');
+
+        const formData = new FormData();
+        formData.append("video", videoBlobs[index], "video.webm");
+        formData.append("questionText", generatedQuestions[index]);
+
+        $.ajax({
+          url: "/api/feedback/video",
+          method: "POST",
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function (response) {
+            feedbackResults[index] = feedbackResults[index] || {};
+            feedbackResults[index].video = response;
+            displayVideoFeedback(index, response);
+            $btn.prop("disabled", false).html("📹 영상 평가");
+            checkCompletion();
+          },
+        });
+      }
+
+      function displayFeedback(index, feedback, type) {
+        const score = parseInt(feedback.score) || 0;
+        const scoreClass =
+          score >= 4 ? "score-high" : score >= 3 ? "score-medium" : "score-low";
+
+        const html = `
+                <div class="feedback-title">
+                    ${type} AI 피드백
+                    <span class="score-badge ${scoreClass}">⭐ ${score}/5</span>
+                </div>
+                <div class="feedback-content">
+                    <p><strong>📊 요약:</strong><br>${
+                      feedback.summary || "-"
+                    }</p>
+                    <p><strong>✅ 강점:</strong><br>${
+                      feedback.strengths || "-"
+                    }</p>
+                    <p><strong>⚠️ 개선점:</strong><br>${
+                      feedback.weaknesses || "-"
+                    }</p>
+                    <p><strong>💡 개선 제안:</strong><br>${
+                      feedback.improvements || "-"
+                    }</p>
+                </div>
+            `;
+
+        $(`#feedback-${index}`).html(html).addClass("active");
+      }
+
+      function displayAudioFeedback(index, feedback) {
+        const score = parseInt(feedback.score) || 0;
+        const scoreClass =
+          score >= 4 ? "score-high" : score >= 3 ? "score-medium" : "score-low";
+
+        const html = `
+                <div class="feedback-title">
+                    🎤 음성 AI 피드백
+                    <span class="score-badge ${scoreClass}">⭐ ${score}/5</span>
+                </div>
+                <div class="feedback-content">
+                    <p><strong>📊 요약:</strong><br>${
+                      feedback.summary || "-"
+                    }</p>
+                    <p><strong>✅ 강점:</strong><br>${
+                      feedback.strengths || "-"
+                    }</p>
+                    <p><strong>⚠️ 개선점:</strong><br>${
+                      feedback.weaknesses || "-"
+                    }</p>
+                    <p><strong>💡 개선 제안:</strong><br>${
+                      feedback.improvements || "-"
+                    }</p>
+                </div>
+            `;
+
+        $(`#feedback-${index}`).html(html).addClass("active");
+      }
+
+      function displayVideoFeedback(index, feedback) {
+        const score = parseInt(feedback.score) || 0;
+        const scoreClass =
+          score >= 4 ? "score-high" : score >= 3 ? "score-medium" : "score-low";
+
+        const html = `
+                <div class="feedback-title">
+                    📹 영상 AI 피드백
+                    <span class="score-badge ${scoreClass}">⭐ ${score}/5</span>
+                </div>
+                <div class="feedback-content">
+                    <p><strong>📊 요약:</strong><br>${
+                      feedback.summary || "-"
+                    }</p>
+                    <p><strong>✅ 강점:</strong><br>${
+                      feedback.strengths || "-"
+                    }</p>
+                    <p><strong>⚠️ 개선점:</strong><br>${
+                      feedback.weaknesses || "-"
+                    }</p>
+                    <p><strong>💡 개선 제안:</strong><br>${
+                      feedback.improvements || "-"
+                    }</p>
+                </div>
+            `;
+
+        $(`#feedback-${index}`).html(html).addClass("active");
+      }
+
+      function checkCompletion() {
+        const totalQuestions = generatedQuestions.length;
+        let completedCount = 0;
+
+        for (let i = 0; i < totalQuestions; i++) {
+          if (
+            feedbackResults[i] &&
+            (feedbackResults[i].text ||
+              feedbackResults[i].audio ||
+              feedbackResults[i].video)
+          ) {
+            completedCount++;
+          }
+        }
+
+        if (completedCount >= totalQuestions) {
+          setTimeout(() => {
+            showFinalReport();
+          }, 1000);
+        }
+      }
+
+      async function uploadVideoToCloudinary(index) {
+        if (!videoBlobs[index]) {
+          return null;
+        }
+
+        try {
+          console.log(`📹 영상 업로드 시작 (질문 ${index})...`);
+          const formData = new FormData();
+          formData.append("video", videoBlobs[index], `video_${index}.webm`);
+
+          const response = await fetch("/api/self-interview/upload-video", {
+            method: "POST",
+            body: formData
+          });
+
+          const result = await response.json();
+          if (result.success === "true") {
+            console.log(`✅ 영상 업로드 완료 (질문 ${index}): ${result.videoUrl}`);
+            uploadedVideoUrls[index] = result.videoUrl;
+            return result.videoUrl;
+          }
+          console.error(`❌ 영상 업로드 실패 (질문 ${index})`);
+          return null;
+        } catch (error) {
+          console.error(`❌ 영상 업로드 에러 (질문 ${index}):`, error);
+          return null;
+        }
+      }
+
+      async function showFinalReport() {
+        let totalText = 0,
+          totalAudio = 0,
+          totalVideo = 0;
+        let countText = 0,
+          countAudio = 0,
+          countVideo = 0;
+
+        Object.values(feedbackResults).forEach((result) => {
+          if (result.text) {
+            totalText += parseInt(result.text.score) || 0;
+            countText++;
+          }
+          if (result.audio) {
+            totalAudio += parseInt(result.audio.score) || 0;
+            countAudio++;
+          }
+          if (result.video) {
+            totalVideo += parseInt(result.video.score) || 0;
+            countVideo++;
+          }
+        });
+
+        const avgText =
+          countText > 0 ? (totalText / countText).toFixed(1) : "-";
+        const avgAudio =
+          countAudio > 0 ? (totalAudio / countAudio).toFixed(1) : "-";
+        const avgVideo =
+          countVideo > 0 ? (totalVideo / countVideo).toFixed(1) : "-";
+
+        let sum = 0,
+          count = 0;
+        if (countText > 0) {
+          sum += parseFloat(avgText);
+          count++;
+        }
+        if (countAudio > 0) {
+          sum += parseFloat(avgAudio);
+          count++;
+        }
+        if (countVideo > 0) {
+          sum += parseFloat(avgVideo);
+          count++;
+        }
+
+        const overallAvg = count > 0 ? (sum / count).toFixed(1) : "-";
+
+        $("#reportStats").html(`
+                <div class="stat-card">
+                    <div class="stat-value">${overallAvg}</div>
+                    <div class="stat-label">종합 평균</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${avgText}</div>
+                    <div class="stat-label">텍스트</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${avgAudio}</div>
+                    <div class="stat-label">음성</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${avgVideo}</div>
+                    <div class="stat-label">영상</div>
+                </div>
+            `);
+
+        let summary = `총 ${generatedQuestions.length}개의 질문에 대한 면접을 완료하셨습니다. `;
+        if (parseFloat(overallAvg) >= 4) {
+          summary += "전반적으로 매우 우수한 답변을 보여주셨습니다!";
+        } else if (parseFloat(overallAvg) >= 3) {
+          summary += "전반적으로 양호한 답변이었습니다.";
+        } else {
+          summary += "AI 피드백을 참고하여 더 많은 연습을 해보세요.";
+        }
+
+        $("#reportSummary").html(
+          `<p style="font-size: 1.125rem; line-height: 1.8;">${summary}</p>`
+        );
+
+        console.log("📝 리포트 저장 시작...");
+        
+        for (let i = 0; i < generatedQuestions.length; i++) {
+          if (videoBlobs[i] && !uploadedVideoUrls[i]) {
+            console.log(`⏳ 질문 ${i} 영상 업로드 중...`);
+            await uploadVideoToCloudinary(i);
+          }
+        }
+
+        await saveReport(overallAvg, avgText, avgAudio, avgVideo);
+
+        $("#finalReport").addClass("active");
+        $("html, body").animate(
+          {
+            scrollTop: $("#finalReport").offset().top - 100,
+          },
+          1000
+        );
+      }
+
+      async function saveReport(overallAvg, avgText, avgAudio, avgVideo) {
+        return $.ajax({
+          url: "/api/self-interview/save-report",
+          method: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({
+            categoryCode: selectedSubCategory,
+            categoryName: selectedSubCategoryName,
+            questionType: selectedQuestionType,
+            difficulty: selectedDifficulty,
+            totalQuestions: generatedQuestions.length,
+            overallAvg: overallAvg,
+            textAvg: avgText,
+            audioAvg: avgAudio,
+            videoAvg: avgVideo,
+            questions: generatedQuestions,
+            feedbacks: feedbackResults,
+            videoUrls: uploadedVideoUrls,
+          }),
+          success: function (response) {
+            console.log("✅ 리포트 저장 완료:", response.reportId);
+            savedReportId = response.reportId;
+            $("#viewReportBtn").attr("href", `/self-interview/reports/${savedReportId}`);
+          },
+          error: function () {
+            console.error("❌ 리포트 저장 실패");
+            $("#viewReportBtn").attr("href", "/auth/mypage");
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
